@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner & Timetable Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .card-header h2 {
+            font-size: 18px;
+            color: var(--secondary);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--light-gray);
+        }
+        
+        .timetable {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            gap: 1px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+        }
+        
+        .timetable-header {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 5px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .time-slot {
+            background: white;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 12px;
+            border-right: 1px solid var(--light-gray);
+        }
+        
+        .day-column {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .timetable-cell {
+            background: white;
+            height: 60px;
+            border-bottom: 1px solid var(--light-gray);
+            padding: 5px;
+            font-size: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .timetable-cell:hover {
+            background: #f0f4ff;
+        }
+        
+        .timetable-cell.has-event {
+            background: #e0e7ff;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .event {
+            background: var(--primary);
+            color: white;
+            padding: 3px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-bottom: 2px;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            margin-right: 10px;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-weight: 500;
+        }
+        
+        .task-meta {
+            font-size: 12px;
+            color: var(--gray);
+            display: flex;
+            gap: 10px;
+            margin-top: 3px;
+        }
+        
+        .task-priority {
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .priority-high {
+            background: #ffe6e6;
+            color: #d00000;
+        }
+        
+        .priority-medium {
+            background: #fff4e6;
+            color: #e85d04;
+        }
+        
+        .priority-low {
+            background: #e6f7ff;
+            color: #0077b6;
+        }
+        
+        .study-timer {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+        
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .timetable {
+                grid-template-columns: 50px repeat(7, 1fr);
+                font-size: 10px;
+            }
+            
+            .timetable-cell {
+                height: 50px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .timetable {
+                grid-template-columns: 40px repeat(7, 1fr);
+                font-size: 9px;
+            }
+            
+            .timetable-cell {
+                height: 40px;
+            }
+            
+            .timer-display {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h1>StudyPlanner Pro</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active">Dashboard</a></li>
+                        <li><a href="#">Timetable</a></li>
+                        <li><a href="#">Tasks</a></li>
+                        <li><a href="#">Resources</a></li>
+                        <li><a href="#">Settings</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="main-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Weekly Timetable</h2>
+                        <button class="btn" id="addEventBtn">Add Event</button>
+                    </div>
+                    <div class="timetable">
+                        <div class="timetable-header"></div>
+                        <div class="timetable-header">Mon</div>
+                        <div class="timetable-header">Tue</div>
+                        <div class="timetable-header">Wed</div>
+                        <div class="timetable-header">Thu</div>
+                        <div class="timetable-header">Fri</div>
+                        <div class="timetable-header">Sat</div>
+                        <div class="timetable-header">Sun</div>
+                        
+                        <div class="time-slot">8:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="8"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="8"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="8"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="8"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="8"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="8"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="8"></div>
+                        
+                        <div class="time-slot">9:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="9"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="9"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="9"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="9"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="9"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="9"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="9"></div>
+                        
+                        <div class="time-slot">10:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="10"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="10"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="10"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="10"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="10"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="10"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="10"></div>
+                        
+                        <div class="time-slot">11:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="11"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="11"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="11"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="11"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="11"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="11"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="11"></div>
+                        
+                        <div class="time-slot">12:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="12"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="12"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="12"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="12"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="12"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="12"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="12"></div>
+                        
+                        <div class="time-slot">13:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="13"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="13"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="13"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="13"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="13"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="13"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="13"></div>
+                        
+                        <div class="time-slot">14:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="14"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="14"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="14"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="14"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="14"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="14"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="14"></div>
+                        
+                        <div class="time-slot">15:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="15"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="15"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="15"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="15"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="15"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="15"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="15"></div>
+                        
+                        <div class="time-slot">16:00</div>
+                        <div class="timetable-cell" data-day="mon" data-time="16"></div>
+                        <div class="timetable-cell" data-day="tue" data-time="16"></div>
+                        <div class="timetable-cell" data-day="wed" data-time="16"></div>
+                        <div class="timetable-cell" data-day="thu" data-time="16"></div>
+                        <div class="timetable-cell" data-day="fri" data-time="16"></div>
+                        <div class="timetable-cell" data-day="sat" data-time="16"></div>
+                        <div class="timetable-cell" data-day="sun" data-time="16"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Today's Tasks</h2>
+                        <button class="btn" id="addTaskBtn">Add Task</button>
+                    </div>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <div class="task-content">
+                                <div class="task-title">Complete Math Assignment</div>
+                                <div class="task-meta">
+                                    <span>Due: Today 5:00 PM</span>
+                                    <span class="task-priority priority-high">High</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox">
+                            <div class="task-content">
+                                <div class="task-title">Read Chapter 5 of Biology</div>
+                                <div class="task-meta">
+                                    <span>Due: Tomorrow</span>
+                                    <span class="task-priority priority-medium">Medium</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" class="task-checkbox" checked>
+                            <div class="task-content">
+                                <div class="task-title">Review Chemistry Notes</div>
+                                <div class="task-meta">
+                                    <span>Completed</span>
+                                    <span class="task-priority priority-low">Low</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Study Timer</h2>
+                    </div>
+                    <div class="study-timer">
+                        <div class="timer-display">25:00</div>
+                        <div class="timer-controls">
+                            <button class="btn" id="startTimer">Start</button>
+                            <button class="btn btn-outline" id="pauseTimer">Pause</button>
+                            <button class="btn btn-outline" id="resetTimer">Reset</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Study Stats</h2>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value">12h 30m</div>
+                            <div class="stat-label">This Week</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">Tasks Completed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">85%</div>
+                            <div class="stat-label">Productivity</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">15</div>
+                            <div class="stat-label">Sessions</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Upcoming Deadlines</h2>
+                    </div>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <div class="task-content">
+                                <div class="task-title">Physics Lab Report</div>
+                                <div class="task-meta">
+                                    <span>Due: Oct 15</span>
+                                    <span class="task-priority priority-high">High</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="task-item">
+                            <div class="task-content">
+                                <div class="task-title">Literature Essay</div>
+                                <div class="task-meta">
+                                    <span>Due: Oct 18</span>
+                                    <span class="task-priority priority-medium">Medium</span>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Study Event</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label for="eventTitle">Event Title</label>
+                    <input type="text" id="eventTitle" class="form-control" placeholder="e.g., Math Study Session" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventDay">Day</label>
+                        <select id="eventDay" class="form-control" required>
+                            <option value="mon">Monday</option>
+                            <option value="tue">Tuesday</option>
+                            <option value="wed">Wednesday</option>
+                            <option value="thu">Thursday</option>
+                            <option value="fri">Friday</option>
+                            <option value="sat">Saturday</option>
+                            <option value="sun">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventTime">Time</label>
+                        <select id="eventTime" class="form-control" required>
+                            <option value="8">8:00 AM</option>
+                            <option value="9">9:00 AM</option>
+                            <option value="10">10:00 AM</option>
+                            <option value="11">11:00 AM</option>
+                            <option value="12">12:00 PM</option>
+                            <option value="13">1:00 PM</option>
+                            <option value="14">2:00 PM</option>
+                            <option value="15">3:00 PM</option>
+                            <option value="16">4:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="eventDuration">Duration (hours)</label>
+                    <input type="number" id="eventDuration" class="form-control" min="1" max="4" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventSubject">Subject</label>
+                    <input type="text" id="eventSubject" class="form-control" placeholder="e.g., Mathematics">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Add to Timetable</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Task</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" class="form-control" placeholder="e.g., Complete assignment" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskDueDate">Due Date</label>
+                        <input type="date" id="taskDueDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Priority</label>
+                        <select id="taskPriority" class="form-control" required>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskSubject">Subject</label>
+                    <input type="text" id="taskSubject" class="form-control" placeholder="e.g., Physics">
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Description (Optional)</label>
+                    <textarea id="taskDescription" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        const eventModal = document.getElementById('eventModal');
+        const taskModal = document.getElementById('taskModal');
+        const addEventBtn = document.getElementById('addEventBtn');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const closeModals = document.querySelectorAll('.close-modal');
+        
+        addEventBtn.addEventListener('click', () => {
+            eventModal.style.display = 'flex';
+        });
+        
+        addTaskBtn.addEventListener('click', () => {
+            // Set due date to today as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDueDate').value = today;
+            taskModal.style.display = 'flex';
+        });
+        
+        closeModals.forEach(btn => {
+            btn.addEventListener('click', () => {
+                eventModal.style.display = 'none';
+                taskModal.style.display = 'none';
+            });
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === eventModal) {
+                eventModal.style.display = 'none';
+            }
+            if (e.target === taskModal) {
+                taskModal.style.display = 'none';
+            }
+        });
+        
+        // Event form submission
+        document.getElementById('eventForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('eventTitle').value;
+            const day = document.getElementById('eventDay').value;
+            const time = document.getElementById('eventTime').value;
+            const duration = document.getElementById('eventDuration').value;
+            const subject = document.getElementById('eventSubject').value;
+            
+            // In a real app, you would save this to a database
+            // For this demo, we'll just show an alert
+            alert(`Event "${title}" added to ${day} at ${time}:00 for ${duration} hour(s)`);
+            
+            // Reset form and close modal
+            document.getElementById('eventForm').reset();
+            eventModal.style.display = 'none';
+        });
+        
+        // Task form submission
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('taskTitle').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            const priority = document.getElementById('taskPriority').value;
+            const subject = document.getElementById('taskSubject').value;
+            
+            // In a real app, you would save this to a database
+            // For this demo, we'll just show an alert
+            alert(`Task "${title}" added with ${priority} priority, due on ${dueDate}`);
+            
+            // Reset form and close modal
+            document.getElementById('taskForm').reset();
+            taskModal.style.display = 'none';
+        });
+        
+        // Timer functionality
+        const timerDisplay = document.querySelector('.timer-display');
+        const startTimerBtn = document.getElementById('startTimer');
+        const pauseTimerBtn = document.getElementById('pauseTimer');
+        const resetTimerBtn = document.getElementById('resetTimer');
+        
+        let timerInterval;
+        let timerTime = 25 * 60; // 25 minutes in seconds
+        let isRunning = false;
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerTime / 60);
+            const seconds = timerTime % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    if (timerTime > 0) {
+                        timerTime--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        alert('Study session completed! Take a break.');
+                    }
+                }, 1000);
+            }
+        }
+        
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+        }
+        
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timerTime = 25 * 60;
+            updateTimerDisplay();
+        }
+        
+        startTimerBtn.addEventListener('click', startTimer);
+        pauseTimerBtn.addEventListener('click', pauseTimer);
+        resetTimerBtn.addEventListener('click', resetTimer);
+        
+        // Initialize timer display
+        updateTimerDisplay();
+        
+        // Task completion
+        const taskCheckboxes = document.querySelectorAll('.task-checkbox');
+        taskCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const taskItem = this.closest('.task-item');
+                if (this.checked) {
+                    taskItem.style.opacity = '0.7';
+                    taskItem.querySelector('.task-title').style.textDecoration = 'line-through';
+                } else {
+                    taskItem.style.opacity = '1';
+                    taskItem.querySelector('.task-title').style.textDecoration = 'none';
+                }
+            });
+        });
+        
+        // Sample timetable events (in a real app, these would come from a database)
+        const sampleEvents = [
+            { day: 'mon', time: '9', title: 'Math Class', duration: 2 },
+            { day: 'mon', time: '14', title: 'Physics Lab', duration: 1 },
+            { day: 'wed', time: '10', title: 'Chemistry', duration: 1 },
+            { day: 'fri', time: '11', title: 'Biology', duration: 2 }
+        ];
+        
+        // Add sample events to timetable
+        sampleEvents.forEach(event => {
+            const cell = document.querySelector(`.timetable-cell[data-day="${event.day}"][data-time="${event.time}"]`);
+            if (cell) {
+                cell.classList.add('has-event');
+                cell.innerHTML = `<div class="event">${event.title}</div>`;
+                
+                // If event spans multiple hours, mark subsequent cells
+                for (let i = 1; i < event.duration; i++) {
+                    const nextTime = parseInt(event.time) + i;
+                    const nextCell = document.querySelector(`.timetable-cell[data-day="${event.day}"][data-time="${nextTime}"]`);
+                    if (nextCell) {
+                        nextCell.classList.add('has-event');
+                        nextCell.innerHTML = `<div class="event" style="visibility: hidden;">${event.title}</div>`;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
